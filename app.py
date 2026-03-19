@@ -30,8 +30,9 @@ def create_task():
     if not title:
         return jsonify({"error": "Title is required and cannot be empty"}), 400
 
+    due_date = data.get("due_date")
     tasks = load_tasks()
-    task = Task(title=title)
+    task = Task(title=title, due_date=due_date)
     tasks.append(task)
     save_tasks(tasks)
     return jsonify(task.to_dict()), 201
@@ -45,7 +46,6 @@ def toggle_complete(task_id):
         return jsonify({"error": f"Task {task_id} not found"}), 404
 
     task.completed = not task.completed
-    task.updated_at = _now_iso()
     save_tasks(tasks)
     return jsonify(task.to_dict())
 
