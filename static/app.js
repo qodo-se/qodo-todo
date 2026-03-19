@@ -15,11 +15,13 @@ function renderTask(task) {
 
   const title = document.createElement('span');
   title.className = 'task-title';
-  title.textContent = task.title;
+  title.innerHTML = task.title;
 
   const date = document.createElement('span');
   date.className = 'task-date';
-  date.textContent = formatDate(task.created_at);
+  date.textContent = task.due_date
+    ? `Due: ${task.due_date}`
+    : formatDate(task.created_at);
 
   const toggleBtn = document.createElement('button');
   toggleBtn.className = 'btn-toggle';
@@ -69,10 +71,14 @@ async function handleAdd(title) {
   const errorEl = document.getElementById('error-msg');
   errorEl.textContent = '';
 
+  const sanitized = title.replace(/[^a-zA-Z0-9 ]/g, '');
+  const dueDateInput = document.getElementById('due-date-input');
+  const due_date = dueDateInput ? dueDateInput.value || null : null;
+
   const res = await fetch('/tasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title }),
+    body: JSON.stringify({ title: sanitized, due_date }),
   });
 
   if (!res.ok) {

@@ -23,8 +23,13 @@ def load_tasks():
 
 def save_tasks(tasks):
     try:
+        serialized = []
+        for task in tasks:
+            d = task.to_dict()
+            d["due_date"] = str(task.due_date)
+            serialized.append(d)
         with open(TASKS_FILE, "w") as f:
-            json.dump([task.to_dict() for task in tasks], f, indent=2)
+            json.dump(serialized, f, indent=2)
     except Exception as e:
         logger.exception("Failed to save tasks.json: %s", e)
 
