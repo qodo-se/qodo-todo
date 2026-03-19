@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f6fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    header p {
+      color: #6b7280;
+      margin-top: 0.25rem;
+      font-size: 0.9rem;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .add-form input {
+      flex: 1;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+      background: #fff;
+    }
+
+    .add-form input:focus {
+      border-color: #6366f1;
+    }
+
+    .add-form button {
+      padding: 0.65rem 1.2rem;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .add-form button:hover {
+      background: #4f46e5;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.85rem;
+      margin-top: -1rem;
+      margin-bottom: 1rem;
+      min-height: 1.2em;
+    }
+
+    .filters {
+      display: flex;
+      gap: 0.25rem;
+      margin-bottom: 1rem;
+      border-bottom: 1.5px solid #e5e7eb;
+      padding-bottom: 0;
+    }
+
+    .filter-btn {
+      padding: 0.45rem 1rem;
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      margin-bottom: -1.5px;
+      font-size: 0.9rem;
+      color: #6b7280;
+      cursor: pointer;
+      font-weight: 500;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .filter-btn:hover {
+      color: #1a1a2e;
+    }
+
+    .filter-btn.active {
+      color: #6366f1;
+      border-bottom-color: #6366f1;
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #fff;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      transition: box-shadow 0.15s;
+    }
+
+    .task-item:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .task-title {
+      flex: 1;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .task-date {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+
+    .btn-toggle, .btn-delete {
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      border: 1.5px solid;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-toggle {
+      border-color: #6366f1;
+      color: #6366f1;
+      background: none;
+    }
+
+    .btn-toggle:hover {
+      background: #6366f1;
+      color: #fff;
+    }
+
+    .task-item.completed .btn-toggle {
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .task-item.completed .btn-toggle:hover {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .btn-delete {
+      border-color: #e5e7eb;
+      color: #9ca3af;
+      background: none;
+    }
+
+    .btn-delete:hover {
+      border-color: #dc2626;
+      color: #dc2626;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #9ca3af;
+      padding: 3rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .empty-state span {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Task Manager</h1>
+      <p>Keep track of what needs to get done.</p>
+    </header>
+
+    <form class="add-form" id="add-form">
+      <input
+        type="text"
+        id="task-input"
+        placeholder="Add a new task..."
+        autocomplete="off"
+      />
+      <button type="submit">Add Task</button>
+    </form>
+    <div class="error-msg" id="error-msg"></div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+
+    <ul class="task-list" id="task-list"></ul>
+    <div class="empty-state" id="empty-state" style="display:none">
+      <span>&#10003;</span>
+      No tasks here.
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
