@@ -14,10 +14,4 @@ Task Manager is a simple web app that lets you keep track of things you need to 
 2. Navigate to the project folder
 3. Run: `pip install -r requirements.txt`
 4. Run: `python app.py`
-5. Open your browser to http://localhost:5000
-
-## You should see
-
-[Screenshot placeholder]
-
-A clean task list page with an input field at the top. Type a task name and click **Add Task** to get started.
+5. Open your browser to <http://localhost:5000>
